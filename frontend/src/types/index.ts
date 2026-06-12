@@ -1,4 +1,4 @@
-import type { BillingStatus, BillingType, CaseStatus, CaseType, DocumentType } from "./enums";
+import type { BillingStatus, BillingType, CaseStatus, CaseType, DocumentType, TaskStatus } from "./enums";
 import type { PermissionKey, RoleName } from "./permissions";
 
 export type ApiResponse<T> = {
@@ -31,6 +31,23 @@ export type Client = {
   updatedAt: string;
 };
 
+export type CaseTask = {
+  id: string;
+  title: string;
+  description?: string | null;
+  status: TaskStatus;
+  dueDate?: string | null;
+  completedAt?: string | null;
+  caseId: string;
+  assigneeId?: string | null;
+  creatorId: string;
+  assignee?: Pick<User, "id" | "name" | "email" | "primaryRole"> | null;
+  creator?: Pick<User, "id" | "name" | "email" | "primaryRole">;
+  case?: Pick<CaseRecord, "id" | "caseNo" | "title">;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type CaseRecord = {
   id: string;
   caseNo: string;
@@ -47,6 +64,7 @@ export type CaseRecord = {
   collaborators?: Array<{ user: User }>;
   documents?: DocumentRecord[];
   billings?: Billing[];
+  tasks?: CaseTask[];
   createdAt: string;
   updatedAt: string;
 };

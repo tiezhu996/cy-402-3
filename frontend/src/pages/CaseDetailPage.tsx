@@ -1,19 +1,25 @@
-import { Button, Descriptions, Divider, Space, Typography, message } from "antd";
-import { useEffect } from "react";
+import { Button, Descriptions, Divider, Space, Tabs, Typography, message } from "antd";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import * as documentApi from "../api/document";
 import { AmountSummary } from "../components/common/AmountSummary";
 import { DocumentList } from "../components/common/DocumentList";
 import { StatusBadge } from "../components/common/StatusBadge";
+import { TaskList } from "../components/common/TaskList";
+import { TaskModal } from "../components/common/TaskModal";
 import { TimelineItem } from "../components/common/TimelineItem";
 import { PermissionGate } from "../directives/permission";
 import { useCaseStore } from "../stores/case";
+import type { CaseTask } from "../types";
 import { CaseTypeLabels } from "../types/enums";
 import { formatDate, formatMoney } from "../utils/format";
 
 export function CaseDetailPage() {
   const { id } = useParams();
   const { selectedCase, fetchCase } = useCaseStore();
+  const [taskModalOpen, setTaskModalOpen] = useState(false);
+  const [editingTask, setEditingTask] = useState<CaseTask | null>(null);
+  const [activeTab, setActiveTab] = useState("tasks");
 
   useEffect(() => {
     if (id) void fetchCase(id);
@@ -39,6 +45,16 @@ export function CaseDetailPage() {
     await documentApi.deleteDocument(documentId);
     message.success("文档已删除");
     if (id) void fetchCase(id);
+  }
+
+  function handleAddTask() {
+    setEditingTask(null);
+    setTaskModalOpen(true);
+  }
+
+  function handleEditTask(task: CaseTask) {
+    setEditingTask(task);
+    setTaskModalOpen(true);
   }
 
   return (
@@ -74,20 +90,46 @@ export function CaseDetailPage() {
 
       <div className="work-grid" style={{ marginTop: 18 }}>
         <section className="work-band">
-          <Typography.Title level={4}>文档归档</Typography.Title>
-          <DocumentList documents={selectedCase.documents ?? []} onDelete={removeDocument} />
-          <Divider />
-          <Typography.Title level={4}>账单列表</Typography.Title>
-          <AmountSummary {...summary} />
-          <div style={{ marginTop: 12 }}>
-            {(selectedCase.billings ?? []).map((billing) => (
-              <div className="meta-row" key={billing.id} style={{ justifyContent: "space-between", padding: "8px 0" }}>
-                <span>{billing.billNo}</span>
-                <span>{formatMoney(billing.amount)}</span>
-                <StatusBadge status={billing.status} />
-              </div>
-            ))}
-          </div>
+          <Tabs
+            activeKey={activeTab}
+            onChange={setActiveTab}
+            items={[
+              {
+                key: "tasks",
+                label: `任务清单 (${selectedCase.tasks?.length ?? 0})`,
+                children: <TaskList caseId={selectedCase.id} onAddTask={handleAddTask} onEditTask={handleEditTask} />
+              },
+              {
+                key: "documents",
+                label: `文档归档 (${selectedCase.documents?.length ?? 0})`,
+                children: (
+                  <>
+                    <Typography.Title level={4}>文档归档</Typography.Title>
+                    <DocumentList documents={selectedCase.documents ?? []} onDelete={removeDocument} />
+                  </>
+                )
+              },
+              {
+                key: "billings",
+                label: `账单列表 (${selectedCase.billings?.length ?? 0})`,
+                children: (
+                  <>
+                    <Typography.Title level={4}>账单列表</Typography.Title>
+                    <AmountSummary {...summary} />
+                    <div style={{ marginTop: 12 }}>
+                      {(selectedCase.billings ?? []).map((billing) => (
+                        <div className="meta-row" key={billing.id} style={{ justifyContent: "space-between", padding: "8px 0" }}>
+                          <span>{billing.billNo}</span>
+                          <span>{formatMoney(billing.amount)}</span>
+                          <StatusBadge status={billing.status} />
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )
+              }
+            ]}
+          />
         </section>
         <aside className="work-band">
           <Typography.Title level={4}>案件时间线</Typography.Title>
@@ -100,6 +142,13 @@ export function CaseDetailPage() {
           {selectedCase.closedAt ? <TimelineItem title="结案" time={selectedCase.closedAt} /> : null}
         </aside>
       </div>
+
+      <TaskModal
+        open={taskModalOpen}
+        caseId={selectedCase.id}
+        editingTask={editingTask}
+        onCancel={() => setTaskModalOpen(false)}
+      />
     </main>
   );
 }

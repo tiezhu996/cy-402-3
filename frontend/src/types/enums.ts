@@ -3,6 +3,7 @@ export type CaseStatus = "filed" | "investigating" | "hearing" | "closed" | "arc
 export type DocumentType = "complaint" | "defense" | "evidence" | "judgment" | "contract" | "other";
 export type BillingType = "attorney_fee" | "court_fee" | "travel_fee" | "other";
 export type BillingStatus = "pending" | "paid" | "invoiced" | "voided";
+export type TaskStatus = "pending" | "in_progress" | "completed" | "cancelled";
 
 export const CaseTypeLabels: Record<CaseType, string> = {
   civil: "民事",
@@ -41,5 +42,12 @@ export const BillingStatusLabels: Record<BillingStatus, string> = {
   paid: "已支付",
   invoiced: "已开票",
   voided: "已作废"
+};
+
+export const TaskStatusLabels: Record<TaskStatus, string> = {
+  pending: "待处理",
+  in_progress: "进行中",
+  completed: "已完成",
+  cancelled: "已取消"
 };
 

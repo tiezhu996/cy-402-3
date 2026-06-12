@@ -52,6 +52,13 @@ enum BillingStatus {
   voided
 }
 
+enum TaskStatus {
+  pending
+  in_progress
+  completed
+  cancelled
+}
+
 model Role {
   id          String           @id @default(uuid())
   name        RoleName         @unique
@@ -106,6 +113,8 @@ model User {
   mainCases         Case[]             @relation("MainLawyerCases")
   collaboratedCases CaseCollaborator[]
   documents         Document[]
+  assignedTasks     CaseTask[]         @relation("TaskAssignee")
+  createdTasks      CaseTask[]         @relation("TaskCreator")
   auditLogs         AuditLog[]         @relation("AuditActor")
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
@@ -145,6 +154,7 @@ model Case {
   collaborators  CaseCollaborator[]
   documents      Document[]
   billings       Billing[]
+  tasks          CaseTask[]
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
 
@@ -160,6 +170,26 @@ model CaseCollaborator {
 
   @@id([caseId, userId])
   @@map("case_collaborators")
+}
+
+model CaseTask {
+  id           String     @id @default(uuid())
+  title        String
+  description  String?
+  status       TaskStatus @default(pending)
+  dueDate      DateTime?
+  completedAt  DateTime?
+  caseId       String
+  assigneeId   String?
+  creatorId    String
+  case         Case       @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  assignee     User?      @relation("TaskAssignee", fields: [assigneeId], references: [id])
+  creator      User       @relation("TaskCreator", fields: [creatorId], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([caseId, status, dueDate])
+  @@map("case_tasks")
 }
 
 model Document {

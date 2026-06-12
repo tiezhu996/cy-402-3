@@ -16,7 +16,14 @@ const caseInclude = {
     include: { user: { select: { id: true, name: true, email: true, primaryRole: true } } }
   },
   documents: { include: { uploader: { select: { id: true, name: true } } }, orderBy: { uploadedAt: "desc" as const } },
-  billings: { orderBy: { createdAt: "desc" as const } }
+  billings: { orderBy: { createdAt: "desc" as const } },
+  tasks: {
+    include: {
+      assignee: { select: { id: true, name: true, email: true, primaryRole: true } },
+      creator: { select: { id: true, name: true, email: true, primaryRole: true } }
+    },
+    orderBy: [{ status: "asc" as const }, { createdAt: "desc" as const }]
+  }
 };
 
 export async function listCases(filters: CaseFilters) {

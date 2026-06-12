@@ -4,6 +4,7 @@ import { authMiddleware } from "../middlewares/auth.middleware";
 import { auditLogInterceptor } from "../middlewares/audit-log.interceptor";
 import { Permissions, permissionGuard, Roles, roleGuard } from "../middlewares/role.guard";
 import { asyncHandler } from "../utils/async-handler";
+import caseTaskRoutes from "./case-task";
 
 const router = Router();
 
@@ -37,6 +38,8 @@ router.patch(
   auditLogInterceptor("assign_lawyers", "Case"),
   asyncHandler(caseController.assignLawyers)
 );
+
+router.use("/:caseId/tasks", caseTaskRoutes);
 
 export default router;
 

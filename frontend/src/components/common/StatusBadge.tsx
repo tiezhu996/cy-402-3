@@ -1,6 +1,6 @@
 import { Tag } from "antd";
-import { BillingStatusLabels, CaseStatusLabels } from "../../types/enums";
-import type { BillingStatus, CaseStatus } from "../../types/enums";
+import { BillingStatusLabels, CaseStatusLabels, TaskStatusLabels } from "../../types/enums";
+import type { BillingStatus, CaseStatus, TaskStatus } from "../../types/enums";
 
 const colorMap: Record<string, string> = {
   filed: "gold",
@@ -11,11 +11,14 @@ const colorMap: Record<string, string> = {
   pending: "orange",
   paid: "green",
   invoiced: "blue",
-  voided: "default"
+  voided: "default",
+  in_progress: "processing",
+  completed: "success",
+  cancelled: "default"
 };
 
-export function StatusBadge({ status }: { status: CaseStatus | BillingStatus }) {
-  const labels: Record<string, string> = { ...CaseStatusLabels, ...BillingStatusLabels };
+export function StatusBadge({ status }: { status: CaseStatus | BillingStatus | TaskStatus }) {
+  const labels: Record<string, string> = { ...CaseStatusLabels, ...BillingStatusLabels, ...TaskStatusLabels };
   return <Tag color={colorMap[status]}>{labels[status] ?? status}</Tag>;
 }
 
